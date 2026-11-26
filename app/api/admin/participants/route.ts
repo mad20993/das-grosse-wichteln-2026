@@ -1,0 +1,2 @@
+import {NextResponse} from 'next/server';import {db,isAdmin} from '@/lib/server';
+export async function GET(){if(!await isAdmin())return NextResponse.json({error:'Nicht angemeldet.'},{status:401});const [{data:participants,error},{data:settings}] = await Promise.all([db.from('participants').select('id,name,status').order('name'),db.from('draw_settings').select('draw_completed').eq('id',1).single()]);if(error)return NextResponse.json({error:error.message},{status:500});return NextResponse.json({participants,drawn:settings?.draw_completed??false});}

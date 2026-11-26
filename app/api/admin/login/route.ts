@@ -1,0 +1,3 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { makeSession, adminCookieName } from '@/lib/server';
+export async function POST(req:NextRequest){const {password}=await req.json();if(!process.env.ADMIN_PASSWORD||!process.env.SESSION_SECRET)return NextResponse.json({error:'Admin-Zugang ist noch nicht konfiguriert.'},{status:500});if(typeof password!=='string'||password!==process.env.ADMIN_PASSWORD)return NextResponse.json({error:'Passwort ist nicht korrekt.'},{status:401});const res=NextResponse.json({ok:true});res.cookies.set(adminCookieName,makeSession(),{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict',path:'/',maxAge:8*60*60});return res;}
